@@ -2,12 +2,13 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using TMPro;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-public class DragAndDrop : MonoBehaviour, IDragHandler, IBeginDragHandler, IEndDragHandler
+public class DragAndDrop : MonoBehaviour, IDragHandler, IBeginDragHandler, IEndDragHandler, IPointerEnterHandler, IPointerExitHandler
 {
     public RectTransform _rectTransform;
     public Image _image;
@@ -23,11 +24,14 @@ public class DragAndDrop : MonoBehaviour, IDragHandler, IBeginDragHandler, IEndD
     public HourglassManager _hourglass;
     public WaterManager _jug;
     public GameObject _ingredient;
+    public GameObject _tag;
+    public AudioSource _audio;
 
     public void OnBeginDrag(PointerEventData eventData)
     {
         if (Time.timeScale == 1)
         {
+            _audio.Play();
             CursorLockMode _lockMode = CursorLockMode.Locked;
             Cursor.visible = false;
             _image.color = new Color(255, 255, 255, 170);
@@ -54,6 +58,7 @@ public class DragAndDrop : MonoBehaviour, IDragHandler, IBeginDragHandler, IEndD
         {
             _mine.AddMaterial();
         }
+
         if (_readyToTime == true)
         {
             _hourglass.AddMaterial(_ingredient);
@@ -73,9 +78,10 @@ public class DragAndDrop : MonoBehaviour, IDragHandler, IBeginDragHandler, IEndD
     // Update is called once per frame
     void Start()
     {
+        _audio = GetComponent<AudioSource>();
         _image = gameObject.GetComponent<Image>();
         _rectTransform = gameObject.GetComponent<RectTransform>();
-        _initPosition= transform.position; 
+        _initPosition = transform.position;
         _collisionSphere = gameObject.GetComponent<CircleCollider2D>();
         _cauldron = GameObject.Find("Cauldron").GetComponent<CauldronManager>();
         _mine = GameObject.Find("Mine").GetComponent<MineManager>();
@@ -83,6 +89,8 @@ public class DragAndDrop : MonoBehaviour, IDragHandler, IBeginDragHandler, IEndD
         _jug = GameObject.Find("Jug").GetComponent<WaterManager>();
         _ingredient = gameObject;
         _sprite = gameObject.GetComponent<Image>().sprite;
+        _tag = GameObject.Find("Tag" + gameObject.name);
+        _tag.SetActive(false);
         if (CompareTag("Transmutable"))
         {
             gameObject.SetActive(false);
@@ -100,11 +108,13 @@ public class DragAndDrop : MonoBehaviour, IDragHandler, IBeginDragHandler, IEndD
         {
             _readyToMine = true;
         }
+
         if (other.CompareTag("Hourglass") && gameObject.CompareTag("Transmutable"))
         {
             Debug.Log("Contak Hourglass");
             _readyToTime = true;
         }
+
         if (other.CompareTag("Jug") && gameObject.CompareTag("Transmutable"))
         {
             Debug.Log("Contak Jug");
@@ -112,6 +122,16 @@ public class DragAndDrop : MonoBehaviour, IDragHandler, IBeginDragHandler, IEndD
         }
 
 
+    }
+
+    public void OnPointerEnter(PointerEventData eventData)
+    {
+        _tag.SetActive(true);
+    }
+
+    public void OnPointerExit(PointerEventData eventData)
+    {
+        _tag.SetActive(false);
     }
 
     private void OnTriggerExit2D(Collider2D other)

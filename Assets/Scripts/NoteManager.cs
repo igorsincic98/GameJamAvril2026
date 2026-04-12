@@ -5,11 +5,14 @@ public class NoteManager : MonoBehaviour
 {
     public float _timer;
     public GameObject _bookIcon;
-
-    private void Start()
+    public GameObject _bookDisplay;
+    public GameObject _noteText;
+    
+    private void Awake()
     {
-        _bookIcon = GameObject.Find("BookIconButton");
-        gameObject.SetActive(false);
+        _noteText = GameObject.Find("Text"+gameObject.name);
+        _bookDisplay = GameObject.Find("BookDisplay");
+        _bookIcon = GameObject.Find("BookDisplay");
     }
 
     public void PutAway()
@@ -32,6 +35,6 @@ public class NoteManager : MonoBehaviour
 
     public void Find()
     {
-        
+        _bookIcon.GetComponent<BookManager>().PageFound(_noteText);
     }
 }

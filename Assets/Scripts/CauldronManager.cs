@@ -11,6 +11,10 @@ public class CauldronManager : MonoBehaviour
     public GameObject _gold;
     public GameObject _copper;
     public GameObject _tin;
+    public GameObject _nickel;
+    public GameObject _iodine;
+    public GameObject _note6;
+    public AudioSource _audio;
 
     public SlotManager _slot1;
     public SlotManager _slot2;
@@ -25,7 +29,11 @@ public class CauldronManager : MonoBehaviour
         _slot2 = GameObject.Find("Slot2").GetComponent<SlotManager>();
         _copper = GameObject.Find("Copper");
         _tin = GameObject.Find("Tin");
+        _nickel = GameObject.Find("Nickel");
+        _iodine = GameObject.Find("Iodine");
+        _note6 = GameObject.Find("Note6");
         _fuse = GameObject.Find("Fuse");
+        _audio = GetComponent<AudioSource>();
         _fuse.GetComponent<Image>().color = Color.gray2;
     }
 
@@ -56,9 +64,19 @@ public class CauldronManager : MonoBehaviour
 
     public void Fusion()
     {
-        if (_ingredients.Contains(_copper) && _ingredients.Contains(_tin))
+        if (_ingredients.Contains(_copper) && _ingredients.Contains(_tin) && _gold.activeSelf==false)
         {
+            _audio.Play();
             _inventory.MineralFound(_gold);
+        }
+        if (_ingredients.Contains(_iodine) && _ingredients.Contains(_nickel) &&  _tin.activeSelf == false)
+        {
+            _audio.Play();
+            _inventory.MineralFound(_tin);
+            _note6.SetActive(true);
+            _note6.GetComponent<Animator>().SetTrigger("Find");
+            _note6.GetComponent<NoteManager>().Find();
+
         }
         _slot1.Clear();
         _slot2.Clear();
