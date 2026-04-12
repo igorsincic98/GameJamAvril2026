@@ -23,12 +23,15 @@ public class DragAndDrop : MonoBehaviour, IDragHandler, IBeginDragHandler, IEndD
     public HourglassManager _hourglass;
     public WaterManager _jug;
     public GameObject _ingredient;
-    
+
     public void OnBeginDrag(PointerEventData eventData)
     {
-        CursorLockMode _lockMode = CursorLockMode.Locked;
-        Cursor.visible = false;
-        _image.color = new Color (255, 255, 255, 170);
+        if (Time.timeScale == 1)
+        {
+            CursorLockMode _lockMode = CursorLockMode.Locked;
+            Cursor.visible = false;
+            _image.color = new Color(255, 255, 255, 170);
+        }
     }
 
     public void OnDrag(PointerEventData eventData)
